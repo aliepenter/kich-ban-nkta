@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Kịch bản phần mềm NKTA</title>
-<meta name="claude:search" content="Sổ tay tương tác hướng dẫn nhân viên phòng khám nha khoa dùng phần mềm nội bộ. Người xem chọn vai trò, chọn một trong 16 kịch bản, rồi bấm từng bước trên màn hình mô phỏng có chỉ chỗ cần bấm. Trang còn có sơ đồ trạng thái lịch hẹn bấm được, checklist đầu ngày và cuối ngày, danh sách lỗi hay gặp và mẫu báo lỗi. Tên khác: hướng dẫn sử dụng, SOP, user guide.">
+<meta name="claude:search" content="Sổ tay tương tác hướng dẫn nhân viên phòng khám nha khoa dùng phần mềm nội bộ. Người xem chọn vai trò, chọn một trong 16 kịch bản, rồi bấm từng bước trên màn hình mô phỏng có chỉ chỗ cần bấm; mỗi bước có nút mở đúng màn hình trên phần mềm thật. Trang còn có sơ đồ trạng thái lịch hẹn bấm được, checklist đầu ngày và cuối ngày, danh sách lỗi hay gặp và mẫu báo lỗi. Tên khác: hướng dẫn sử dụng, SOP, user guide.">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
@@ -57,6 +57,7 @@ nav a:hover{background:#ffffff1f}nav a[aria-current]{background:#fff;color:#1743
 .btn{min-height:48px;padding:10px 20px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:600}
 .btn:hover{border-color:var(--green)}.btn.p{flex:1;background:var(--green);border-color:var(--green);color:light-dark(#fff,#0e1710)}.btn:disabled{opacity:.45;cursor:default}
 .tog{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px;cursor:pointer}.tog input{width:20px;height:20px;accent-color:var(--hot);flex:none}
+.do{border-top:1px solid var(--line);padding-top:14px;display:grid;gap:8px;font-size:15px}.do .alt{color:var(--soft);font-size:14px}.op{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;border:2px solid var(--green);color:var(--green)}.op::after{content:"";flex:none;width:9px;height:9px;margin-left:10px;border:solid;border-width:2px 2px 0 0;box-sizing:border-box}
 .say{min-height:24px;font-size:15px;font-weight:500;color:var(--warn)}.say:empty{display:none}
 .after{margin-top:26px;border-top:1px solid var(--line);padding-top:18px;display:grid;gap:14px}
 .links{display:flex;flex-wrap:wrap;gap:4px 20px}.links a{padding:9px 0;min-height:44px}
@@ -343,7 +344,29 @@ const KB=[
  ['QL','Gán vai trò và chi nhánh','Mỗi nhân viên gán một chi nhánh và chỉ vào được chi nhánh đó.','Để trống chi nhánh nghĩa là xem được toàn hệ thống, nên luôn chọn chi nhánh.',()=>acct(1),'brole'],
  ['QL','Gửi mật khẩu riêng cho từng người','Nhân viên tập các kịch bản của vai trò mình trên trang test trước khi vào trang thật.','Không gửi mật khẩu vào nhóm chat.',()=>acct(1),'hsave']]}
 ];
-KB.forEach((k,i)=>{k.n0=i+1;k.r=[...new Set(k.s.flatMap(s=>s[0].split(' ')))]});
+/* ---------- Nút mở phần mềm. GO: địa chỉ màn hình. DI: theo từng kịch bản, mỗi bước [màn hình, việc cần bấm sau khi mở, 1 = đang làm dở nên không mở tab mới] ---------- */
+const APP=['https://admin.nkta.vn','https://admin-test.nkta.vn'];
+const GO={lich:['Lịch hẹn','/appointments/list?view=kanban'],kh:['Danh sách khách hàng','/customers/list'],khm:['Tạo khách hàng mới','/customers/list?create=true'],nhac:['Nhắc lịch hẹn','/appointments/re-examination'],cs:['Chăm sóc khách hàng','/appointments/customer-care'],vt:['Chuẩn bị vật tư','/appointments/materials'],tc:['Quản lý thu chi','/finance/cashbook'],labo:['Đơn hàng Labo','/labo/orders'],ns:['Hồ sơ nhân sự','/staff/list'],tk:['Người dùng','/settings/users'],xk:['Xuất kho','/warehouse/stock-out'],ck:['Chốt kho','/warehouse/closing']};
+const cot=c=>['lich',`Tìm thẻ của khách ở cột ${c}.`],the=t=>['lich',`Mở thẻ của khách, bấm Xem hồ sơ, vào tab ${t}.`],hs=t=>['kh',`Tìm và chọn khách, vào tab ${t}.`],them=['lich','Bấm Thêm Lịch Hẹn.'],tim=['lich','Bấm ô Tìm kiếm ở góc trên bên phải.'],TT=hs('Thanh toán'),TT1=['kh','Làm tiếp trong tab Thanh toán đang mở.',1],pk=['lich','Làm tiếp trong phiếu khám đang mở.',1],cd=['kh','Làm tiếp trong tab Chuyển đổi dữ liệu cũ đang mở.',1];
+const DI=[
+[tim,['khm','Hộp Tạo khách hàng mới tự mở ra.'],['khm','Làm tiếp trong hộp Tạo khách hàng mới đang mở.',1],['khm','Làm tiếp trong hộp Tạo khách hàng mới đang mở.',1],them,cot('Chưa xác nhận'),0,cot('Đang chờ'),['lich','Làm tiếp trong hồ sơ vừa mở ra ở bước 8.',1],pk,pk,['lich','Làm tiếp trong kế hoạch điều trị vừa mở ra.',1],the('Điều trị'),the('Kế hoạch điều trị, mục Toa thuốc'),cot('Đang khám'),TT,cot('Hoàn thành khám')],
+[pk,cot('Đang khám'),['lich','Mở thẻ của khách ở cột X-Quang, vào phiếu khám đang chờ.'],cot('X-Quang'),['lich','Phiếu đang thu gọn nằm ở cuối màn hình.',1]],
+[them,cot('Đã xác nhận'),cot('Đang chờ'),the('Điều trị'),['lich','Làm tiếp trong buổi điều trị đang mở.',1],cot('Đang khám'),cot('Hoàn thành khám')],
+[['kh','Tìm khách theo số điện thoại.'],['kh','Tìm khách, mở phần sửa thông tin.'],hs('Chuyển đổi dữ liệu cũ'),cd,cd,cd,them],
+[tim,['lich','Làm tiếp trong hộp Tạo Nhanh Hồ Sơ đang mở.',1],them,['lich','Mở thẻ của khách, chọn bác sĩ.'],cot('Đang chờ')],
+[['lich','Mở thẻ của khách, đổi ngày hoặc giờ.'],['lich','Nút Delay nằm trên thẻ của khách sau.'],['lich','Mở thẻ của khách, chuyển Khách huỷ.'],cot('Đã xác nhận'),['lich','Mở thẻ của khách, đổi bác sĩ.']],
+[the('Kế hoạch điều trị'),cot('Đang khám'),cot('Hoàn thành khám'),['cs','Tìm khách trong danh sách.'],hs('Kế hoạch điều trị')],
+[TT,TT1,TT1,TT1,TT1,TT,TT],
+[TT,hs('Thanh toán, mở chi tiết phiếu'),['kh','Làm tiếp trên bản nháp vừa tạo.',1],0],
+[hs('Thanh toán, mở phiếu cần sửa'),0,hs('Thanh toán, tìm phiếu nhầm')],
+[hs('Điều trị'),hs('Thanh toán'),hs('Thanh toán, mục Hoàn tiền hoặc Hủy dịch vụ'),0,TT],
+[['tc','Bấm Tạo phiếu thu chi.'],['tc','Làm tiếp trong phiếu đang mở.',1],['tc','Chọn phiếu đang chờ duyệt.']],
+[hs('Labo'),['labo','Mở đơn nháp vừa tạo.'],['labo','Chọn đơn mới đặt.'],['labo','Mở đơn đang chờ thử sườn.'],['labo','Mở đơn đang chờ thử thành phẩm.'],them],
+[['vt','Chọn ngày cần chuẩn bị.'],['vt','Tìm dòng còn thiếu.'],['lich','Làm tiếp trong buổi điều trị đang mở.',1],['xk','Mở phiếu xuất đã dùng cho ca đó.'],['ck','Bấm Tạo Phiên Chốt Kho. Phiếu điều chỉnh nằm ở Kho, mục Điều chỉnh tồn kho.']],
+[['nhac','Chọn lịch của ngày mai.'],['nhac','Tìm khách vừa gọi.'],['cs','Tìm khách đã khám xong.']],
+[['ns','Bấm Thêm nhân sự.'],['tk','Bấm Thêm mới.'],['tk','Làm tiếp trong tài khoản đang mở.',1],0]];
+const doHTML=()=>{const d=DI[kb]?.[step];if(!d)return'';const [t,u]=GO[d[0]],a=(i,l,c='')=>`<a ${c} href="${APP[i]+u}" target="_blank" rel="noopener">${l}</a>`;return d[2]?`<div class="do"><p><b>Trên phần mềm:</b> ${d[1]}</p><p class="alt">Lỡ đóng rồi thì ${a(0,'mở lại '+t)} hoặc ${a(1,'mở trên trang tập')}.</p></div>`:`<div class="do">${a(0,'Mở '+t+' để làm','class="btn op"')}<p>${d[1]}</p><p class="alt">Chưa quen thì ${a(1,'mở trên trang tập')}. Bị đưa về trang đăng nhập thì đăng nhập xong bấm lại nút này.</p></div>`};
+KB.forEach((k,i)=>{k.n0=i+1;if(DI[i].length!==k.s.length)console.error('lệch số bước KB'+(i+1),DI[i].length,k.s.length);k.r=[...new Set(k.s.flatMap(s=>s[0].split(' ')))]});
 
 const ST={
  chua:{r:'LT CS',to:['da','cho','huy','kd'],s:'Lịch vừa tạo',d:'CSKH gọi nhắc, hoặc khách đến thẳng quầy thì lễ tân chuyển luôn sang Đang chờ.'},
@@ -390,7 +413,7 @@ const listHTML=()=>{const ks=KB.filter(k=>!S.role||k.r.includes(S.role));return 
 const trackHTML=k=>{const seg=[];k.s.forEach((s,i)=>{const l=seg.at(-1);l&&l.r===s[0]?l.i.push(i):seg.push({r:s[0],i:[i]})});return seg.map(g=>`<div class="seg ${g.i.includes(step)?'on':''}"><span>${rn(g.r)}</span><div class="dots">${g.i.map(i=>`<button type="button" class="dot ${i<step&&!k.sit?'past':''}" data-s="${i}" aria-label="${k.sit?'Tình huống':'Bước'} ${i+1}: ${esc(k.s[i][1])}" ${i===step?'aria-current="step"':''}><i>${i+1}</i></button>`).join('')}</div></div>`).join('')};
 const linkKB=t=>t.replace(/KB(\d+)/g,(m,n)=>+n===kb+1&&view==='kb'?m:`<a href="#kb${n}">${m}</a>`);
 const capHTML=k=>{const s=k.s[step],p=k.s[step-1],last=step===k.s.length-1,w=k.sit?'Tình huống':'Bước',mine=S.role&&s[0].split(' ').includes(S.role);
- return `<div class="who"><b>${rn(s[0])}</b><span>${w} ${step+1} trên ${k.s.length}</span>${mine?'<span>Việc của bạn</span>':''}</div>${!k.sit&&p&&!p[0].split(' ').some(x=>s[0].includes(x))?`<p class="hand">${rn(p[0])} bàn giao. ${rn(s[0])} làm tiếp từ đây.</p>`:''}<p class="act" id="act">${s[1]}</p>${s[2]?`<p>${linkKB(s[2])}</p>`:''}${s[3]?`<p class="warn">${linkKB(s[3])}</p>`:''}<p class="say" id="say" role="status"></p><div class="go"><button type="button" class="btn" id="prev" ${step?'':'disabled'}>Trước</button><button type="button" class="btn p" id="next">${last?(kb<KB.length-1?'Sang KB'+(kb+2):'Về KB1'):'Tiếp'}</button></div><label class="tog"><input type="checkbox" id="quiz" ${S.quiz?'checked':''}><span>Ẩn gợi ý để tự tìm chỗ bấm</span></label>`};
+ return `<div class="who"><b>${rn(s[0])}</b><span>${w} ${step+1} trên ${k.s.length}</span>${mine?'<span>Việc của bạn</span>':''}</div>${!k.sit&&p&&!p[0].split(' ').some(x=>s[0].includes(x))?`<p class="hand">${rn(p[0])} bàn giao. ${rn(s[0])} làm tiếp từ đây.</p>`:''}<p class="act" id="act">${s[1]}</p>${s[2]?`<p>${linkKB(s[2])}</p>`:''}${s[3]?`<p class="warn">${linkKB(s[3])}</p>`:''}<p class="say" id="say" role="status"></p><div class="go"><button type="button" class="btn" id="prev" ${step?'':'disabled'}>Trước</button><button type="button" class="btn p" id="next">${last?(kb<KB.length-1?'Sang KB'+(kb+2):'Về KB1'):'Tiếp'}</button></div>${doHTML()}<label class="tog"><input type="checkbox" id="quiz" ${S.quiz?'checked':''}><span>Ẩn gợi ý để tự tìm chỗ bấm</span></label>`};
 const allHTML=k=>`<ol class="all">${k.s.map((s,i)=>`<li><small>${i+1}. ${rn(s[0])}</small><div><button type="button" data-s="${i}">${s[1]}</button>${s[2]?`<p>${linkKB(s[2])}</p>`:''}${s[3]?`<p class="ww">${linkKB(s[3])}</p>`:''}</div></li>`).join('')}</ol>`;
 const kbView=()=>{const k=KB[kb],r=ROLE[S.role];return `<div class="w main kbv"><h2 class="sr">Chọn vai trò</h2><div class="pick roles" role="group" aria-label="Lọc theo vai trò">${[['','Tất cả vai trò'],...Object.entries(ROLE).map(([a,b])=>[a,b[0]])].map(([a,b])=>`<button type="button" class="chip" data-role="${a}" aria-pressed="${S.role===a}">${b}</button>`).join('')}</div>${r?`<div class="rolecard"><p><b>Việc chính của ${r[0]}</b>${r[1]}</p>${r[2]?`<p><b>Không làm</b>${r[2]}</p>`:''}</div>`:''}
 <div class="app"><details class="list" id="list"><summary>Chọn kịch bản khác</summary><div class="cols">${listHTML()}</div></details>
