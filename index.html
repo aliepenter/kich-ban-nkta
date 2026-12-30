@@ -365,7 +365,7 @@ const DI=[
 [['vt','Chọn ngày cần chuẩn bị.'],['vt','Tìm dòng còn thiếu.'],['lich','Làm tiếp trong buổi điều trị đang mở.',1],['xk','Mở phiếu xuất đã dùng cho ca đó.'],['ck','Bấm Tạo Phiên Chốt Kho. Phiếu điều chỉnh nằm ở Kho, mục Điều chỉnh tồn kho.']],
 [['nhac','Chọn lịch của ngày mai.'],['nhac','Tìm khách vừa gọi.'],['cs','Tìm khách đã khám xong.']],
 [['ns','Bấm Thêm nhân sự.'],['tk','Bấm Thêm mới.'],['tk','Làm tiếp trong tài khoản đang mở.',1],0]];
-const doHTML=()=>{const d=DI[kb]?.[step];if(!d)return'';const [t,u]=GO[d[0]],a=(i,l,c='')=>`<a ${c} href="${APP[i]+u}" target="_blank" rel="noopener">${l}</a>`;return d[2]?`<div class="do"><p><b>Trên phần mềm:</b> ${d[1]}</p><p class="alt">Lỡ đóng rồi thì ${a(0,'mở lại '+t)} hoặc ${a(1,'mở trên trang tập')}.</p></div>`:`<div class="do">${a(0,'Mở '+t+' để làm','class="btn op"')}<p>${d[1]}</p><p class="alt">Chưa quen thì ${a(1,'mở trên trang tập')}. Bị đưa về trang đăng nhập thì đăng nhập xong bấm lại nút này.</p></div>`};
+const doHTML=()=>{const d=DI[kb]?.[step];if(!d)return'';const [t,u]=GO[d[0]],a=(i,l,c='')=>`<a ${c} href="${APP[i]+u}" target="_blank" rel="noopener">${l}</a>`;return d[2]?`<div class="do"><p><b>Trên phần mềm:</b> ${d[1]}</p><p class="alt">Lỡ đóng rồi thì ${a(0,'mở lại '+t)} hoặc ${a(1,'mở trên trang tập')}.</p></div>`:`<div class="do">${a(0,'Mở màn hình '+t,'class="btn op"')}<p>${d[1]}</p><p class="alt">Chưa quen thì ${a(1,'mở trên trang tập')}. Bị đưa về trang đăng nhập thì đăng nhập xong bấm lại nút này.</p></div>`};
 KB.forEach((k,i)=>{k.n0=i+1;if(DI[i].length!==k.s.length)console.error('lệch số bước KB'+(i+1),DI[i].length,k.s.length);k.r=[...new Set(k.s.flatMap(s=>s[0].split(' ')))]});
 
 const ST={
